@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+build
+coverage
+public
+scripts
+src/assets/images
+package-lock.json
+.env*
