@@ -23,7 +23,7 @@ function PlanCard({ plan }: { plan: Plan }) {
       className={cn(
         "relative flex h-full flex-col rounded-3xl border p-7 transition-all duration-500 hover:-translate-y-1.5",
         featured
-          ? "border-brand/50 from-brand/10 bg-gradient-to-b to-transparent shadow-[0_24px_90px_-24px_rgba(225,29,72,0.55)] lg:scale-[1.03]"
+          ? "border-brand/50 from-brand/10 bg-gradient-to-b to-transparent shadow-[0_24px_90px_-24px_rgba(var(--brand-rgb)/0.55)] lg:scale-[1.03]"
           : "border-border bg-card hover:border-white/25",
       )}
     >

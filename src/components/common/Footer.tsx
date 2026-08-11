@@ -1,19 +1,33 @@
 "use client";
 
-import { Clock3, Mail, MapPin, Phone } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, Check, Clock3, Mail, MapPin, Phone } from "lucide-react";
 import { CONTACT, HOURS, NAV_LINKS, SITE, SOCIALS } from "@/config/site";
 import { Container } from "./Container";
 import { Logo } from "./Logo";
 import { SocialIcon } from "./SocialIcon";
-import { Separator } from "@/components/ui/separator";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { scrollToHash } from "@/lib/scroll";
 
 export function Footer() {
   const year = new Date().getFullYear();
+  const [email, setEmail] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
+
+  const subscribe = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!email) return;
+    setSubscribed(true);
+  };
 
   return (
-    <footer className="relative border-t border-white/5 bg-black/40">
-      <Container className="py-16 md:py-20">
+    <footer className="relative overflow-hidden border-t border-white/5 bg-black/50">
+      <div
+        aria-hidden
+        className="bg-brand/10 pointer-events-none absolute -top-32 left-1/2 h-64 w-[42rem] -translate-x-1/2 rounded-full blur-[120px]"
+      />
+      <Container className="relative py-16 md:py-20">
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <Logo />
@@ -103,9 +117,47 @@ export function Footer() {
           </div>
         </div>
 
-        <Separator className="my-10" />
+        <div className="border-border/40 mt-12 rounded-2xl border p-6 md:p-8">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <h3 className="font-display text-foreground text-xl font-bold uppercase">
+                Noticias y rutinas semanales
+              </h3>
+              <p className="text-muted-foreground mt-1 text-sm">
+                Trucos de rendimiento y retos exclusivos, directo a tu inbox. Sin spam.
+              </p>
+            </div>
+            {subscribed ? (
+              <p className="text-brand flex items-center gap-2 text-sm font-medium">
+                <Check className="size-4" aria-hidden /> ¡Listo! Revisa tu bandeja de entrada.
+              </p>
+            ) : (
+              <form
+                onSubmit={subscribe}
+                className="flex w-full max-w-md flex-col gap-3 sm:flex-row"
+              >
+                <label htmlFor="newsletter-email" className="sr-only">
+                  Tu correo electrónico
+                </label>
+                <Input
+                  id="newsletter-email"
+                  type="email"
+                  required
+                  placeholder="tu@email.com"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  className="flex-1"
+                />
+                <Button type="submit">
+                  Suscribirme
+                  <ArrowRight className="size-4" aria-hidden />
+                </Button>
+              </form>
+            )}
+          </div>
+        </div>
 
-        <div className="text-muted-foreground flex flex-col items-center justify-between gap-4 text-xs sm:flex-row">
+        <div className="text-muted-foreground mt-10 flex flex-col items-center justify-between gap-4 text-xs sm:flex-row">
           <p>
             © {year} {SITE.legalName}. Todos los derechos reservados.
           </p>
@@ -134,6 +186,13 @@ export function Footer() {
           </ul>
         </div>
       </Container>
+
+      <p
+        aria-hidden
+        className="font-display text-muted-foreground/5 pointer-events-none -mb-8 text-center text-[22vw] leading-none font-black tracking-tight uppercase select-none md:-mb-16"
+      >
+        {SITE.name}
+      </p>
     </footer>
   );
 }

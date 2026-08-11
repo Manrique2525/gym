@@ -20,14 +20,17 @@ export function SectionHeading({
   const alignment = align === "center" ? "text-center items-center" : "text-left items-start";
 
   return (
-    <div className={cn("mb-12 flex flex-col gap-4 md:mb-16", alignment, className)}>
+    <div className={cn("mb-12 flex flex-col gap-5 md:mb-16", alignment, className)}>
       {eyebrow && (
         <FadeIn>
-          <Badge variant="glow">{eyebrow}</Badge>
+          <Badge variant="glow">
+            <span aria-hidden className="bg-brand animate-blink size-1.5 rounded-full" />
+            {eyebrow}
+          </Badge>
         </FadeIn>
       )}
-      <SlideUp delay={0.05}>
-        <h2 className="font-display text-foreground max-w-3xl text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
+      <SlideUp delay={0.05} blur>
+        <h2 className="font-display text-foreground max-w-3xl text-3xl font-bold tracking-tight uppercase sm:text-4xl md:text-5xl lg:text-6xl">
           {title}
         </h2>
       </SlideUp>

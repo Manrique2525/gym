@@ -1,6 +1,9 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { useRef } from "react";
+import { animate } from "animejs";
+import { useIsomorphicLayoutEffect } from "@/hooks/useIsomorphicLayoutEffect";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 interface FloatingElementProps {
   children: React.ReactNode;
@@ -15,19 +18,28 @@ export function FloatingElement({
   amplitude = 10,
   duration = 6,
 }: FloatingElementProps) {
+  const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
 
-  if (reduced) {
-    return <div className={className}>{children}</div>;
-  }
+  useIsomorphicLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || reduced) return;
+
+    const animation = animate(el, {
+      translateY: [0, -amplitude, 0],
+      duration: duration * 1000,
+      ease: "inOutSine",
+      loop: true,
+    });
+
+    return () => {
+      animation.revert();
+    };
+  }, [reduced, amplitude, duration]);
 
   return (
-    <motion.div
-      className={className}
-      animate={{ y: [0, -amplitude, 0] }}
-      transition={{ duration, repeat: Infinity, ease: "easeInOut" }}
-    >
+    <div ref={ref} className={className}>
       {children}
-    </motion.div>
+    </div>
   );
 }

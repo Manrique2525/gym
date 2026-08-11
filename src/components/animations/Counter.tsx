@@ -1,7 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useInView, useReducedMotion } from "framer-motion";
+import { useRef } from "react";
+import { animate } from "animejs";
+import { useIsomorphicLayoutEffect } from "@/hooks/useIsomorphicLayoutEffect";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { formatValue } from "@/animations/counter";
 
 interface CounterProps {
   value: number;
@@ -17,42 +20,51 @@ export function Counter({
   prefix = "",
   suffix = "",
   decimals = 0,
-  duration = 1600,
+  duration = 1800,
   className,
 }: CounterProps) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-40px" });
   const reduced = useReducedMotion();
-  const [display, setDisplay] = useState(0);
 
-  useEffect(() => {
-    if (!inView) return;
+  useIsomorphicLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const render = (n: number) => {
+      el.textContent = `${prefix}${formatValue(n, decimals)}${suffix}`;
+    };
+
     if (reduced) {
-      setDisplay(value);
+      render(value);
       return;
     }
 
-    let raf = 0;
-    const start = performance.now();
+    let animation: ReturnType<typeof animate> | null = null;
+    const object = { n: 0 };
+    render(0);
 
-    const tick = (now: number) => {
-      const progress = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setDisplay(value * eased);
-      if (progress < 1) raf = requestAnimationFrame(tick);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          animation = animate(object, {
+            n: value,
+            duration,
+            ease: "outExpo",
+            onUpdate: () => render(object.n),
+          });
+          observer.disconnect();
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.1 },
+    );
+
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      animation?.revert();
     };
+  }, [value, prefix, suffix, decimals, duration, reduced]);
 
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [inView, value, duration, reduced]);
-
-  const formatted = display.toFixed(decimals).replace(".", ",");
-
-  return (
-    <span ref={ref} className={className}>
-      {prefix}
-      {formatted}
-      {suffix}
-    </span>
-  );
+  return <span ref={ref} className={className} />;
 }

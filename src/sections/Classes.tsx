@@ -21,7 +21,7 @@ function ClassCard({ item }: { item: ClassItem }) {
   return (
     <article
       data-cursor="hover"
-      className="group border-border hover:border-brand/40 relative overflow-hidden rounded-2xl border transition-all duration-500 hover:shadow-[0_24px_70px_-24px_rgba(225,29,72,0.4)]"
+      className="group border-border hover:border-brand/40 relative overflow-hidden rounded-2xl border transition-all duration-500 hover:shadow-[0_24px_70px_-24px_rgba(var(--brand-rgb)/0.4)]"
     >
       <div className="relative aspect-[4/5] overflow-hidden">
         <Image
@@ -77,7 +77,7 @@ function ClassCard({ item }: { item: ClassItem }) {
 
 export function Classes() {
   return (
-    <Section id="clases" className="bg-card/30">
+    <Section id="entrenamiento" className="bg-card/30">
       <Container>
         <SectionHeading
           eyebrow="Clases"

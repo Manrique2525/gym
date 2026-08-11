@@ -20,7 +20,7 @@ const PILLARS = [
 
 export function About() {
   return (
-    <Section id="nosotros" className="overflow-hidden">
+    <Section id="gimnasio" className="overflow-hidden">
       <Container>
         <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
           <FadeIn className="relative">

@@ -1,18 +1,43 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
+import { animate } from "animejs";
 import { ChevronLeft, ChevronRight, Expand } from "lucide-react";
 import { Section } from "@/components/common/Section";
 import { Container } from "@/components/common/Container";
 import { SectionHeading } from "@/components/common/SectionHeading";
 import { Stagger, StaggerItem } from "@/components/animations/Stagger";
+import { useIsomorphicLayoutEffect } from "@/hooks/useIsomorphicLayoutEffect";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { GALLERY } from "@/data/gallery";
 import { cn } from "@/lib/cn";
 
 const ASPECTS = ["aspect-[3/4]", "aspect-square", "aspect-[4/5]", "aspect-[3/4]"];
+
+function KeyedFade({ children, className }: { children: React.ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useIsomorphicLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const animation = animate(el, {
+      opacity: [0, 1],
+      scale: [0.98, 1],
+      duration: 350,
+      ease: "outExpo",
+    });
+    return () => {
+      animation.revert();
+    };
+  }, []);
+
+  return (
+    <div ref={ref} className={className}>
+      {children}
+    </div>
+  );
+}
 
 export function Gallery() {
   const [active, setActive] = useState<number | null>(null);
@@ -80,24 +105,16 @@ export function Gallery() {
             <>
               <DialogTitle className="sr-only">{GALLERY[active].caption}</DialogTitle>
               <DialogDescription className="sr-only">{GALLERY[active].alt}</DialogDescription>
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={active}
-                  initial={{ opacity: 0, scale: 0.98 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.25 }}
-                >
-                  <Image
-                    src={GALLERY[active].src}
-                    alt={GALLERY[active].alt}
-                    width={1200}
-                    height={900}
-                    className="max-h-[75svh] w-full rounded-xl object-contain"
-                    sizes="90vw"
-                  />
-                </motion.div>
-              </AnimatePresence>
+              <KeyedFade key={active}>
+                <Image
+                  src={GALLERY[active].src}
+                  alt={GALLERY[active].alt}
+                  width={1200}
+                  height={900}
+                  className="max-h-[75svh] w-full rounded-xl object-contain"
+                  sizes="90vw"
+                />
+              </KeyedFade>
               <div className="flex items-center justify-between gap-4 pt-3">
                 <div>
                   <p className="font-display text-base font-semibold text-white">

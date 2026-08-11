@@ -24,7 +24,7 @@ export function SocialIcon({ label, href, className }: SocialIconProps) {
       rel="noopener noreferrer"
       aria-label={label}
       className={cn(
-        "border-border text-muted-foreground hover:border-brand/60 hover:text-brand focus-visible:ring-brand/50 inline-flex size-10 items-center justify-center rounded-full border transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_0_20px_-6px_rgba(225,29,72,0.6)] focus-visible:ring-2 focus-visible:outline-none",
+        "border-border text-muted-foreground hover:border-brand/60 hover:text-brand focus-visible:ring-brand/50 inline-flex size-10 items-center justify-center rounded-full border transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_0_22px_-8px_rgba(var(--brand-rgb)/0.65)] focus-visible:ring-2 focus-visible:outline-none",
         className,
       )}
     >

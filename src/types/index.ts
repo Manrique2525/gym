@@ -42,6 +42,39 @@ export interface Stat {
   suffix?: string;
   decimals?: number;
   label: string;
+  target?: number;
+}
+
+export interface TrainingArea {
+  name: string;
+  tagline: string;
+  description: string;
+  image: StaticImageData;
+  icon: LucideIcon;
+  intensity: Intensity;
+  focus: string;
+  equipment: string[];
+}
+
+export interface MemberResult {
+  name: string;
+  initials: string;
+  role: string;
+  period: string;
+  quote: string;
+  metrics: {
+    label: string;
+    before: number;
+    after: number;
+    unit: string;
+    positiveIsUp: boolean;
+  }[];
+}
+
+export interface PillarItem {
+  index: string;
+  title: string;
+  description: string;
 }
 
 export interface Benefit {

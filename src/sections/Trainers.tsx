@@ -13,7 +13,7 @@ function TrainerCard({ trainer }: { trainer: Trainer }) {
   return (
     <article
       data-cursor="hover"
-      className="group border-border bg-card hover:border-brand/40 relative overflow-hidden rounded-2xl border transition-all duration-500 hover:shadow-[0_24px_70px_-24px_rgba(225,29,72,0.4)]"
+      className="group border-border bg-card hover:border-brand/40 relative overflow-hidden rounded-2xl border transition-all duration-500 hover:shadow-[0_24px_70px_-24px_rgba(var(--brand-rgb)/0.4)]"
     >
       <div className="relative aspect-[3/4] overflow-hidden">
         <Image

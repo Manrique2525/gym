@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, type MouseEvent as ReactMouseEvent } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { NAV_LINKS } from "@/config/site";
 import { getLenis, scrollToHash } from "@/lib/scroll";
@@ -35,13 +34,13 @@ export function Navbar() {
     event.preventDefault();
     const wasOpen = menuOpen;
     setMenuOpen(false);
-    setTimeout(() => scrollToHash(href), wasOpen ? 220 : 0);
+    setTimeout(() => scrollToHash(href), wasOpen ? 260 : 0);
   };
 
   const goToContact = () => {
     const wasOpen = menuOpen;
     setMenuOpen(false);
-    setTimeout(() => scrollToHash("#contacto"), wasOpen ? 220 : 0);
+    setTimeout(() => scrollToHash("#contacto"), wasOpen ? 260 : 0);
   };
 
   return (
@@ -49,11 +48,16 @@ export function Navbar() {
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-all duration-500",
         scrolled || menuOpen
-          ? "bg-background/85 border-b border-white/5 shadow-[0_8px_40px_-12px_rgba(0,0,0,0.6)] backdrop-blur-xl"
+          ? "glass-strong shadow-[0_12px_50px_-20px_rgba(0,0,0,0.8)]"
           : "border-b border-transparent bg-transparent",
       )}
     >
-      <Container className="flex h-16 items-center justify-between md:h-20">
+      <Container
+        className={cn(
+          "flex items-center justify-between transition-all duration-500",
+          scrolled ? "h-14 md:h-16" : "h-16 md:h-20",
+        )}
+      >
         <Logo />
 
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Navegación principal">
@@ -101,46 +105,46 @@ export function Navbar() {
         </button>
       </Container>
 
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            id="mobile-menu"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-            className="bg-background/95 overflow-hidden border-t border-white/5 backdrop-blur-xl lg:hidden"
-          >
-            <Container className="flex flex-col gap-1 py-6">
-              {NAV_LINKS.map((link, index) => (
-                <motion.a
-                  key={link.href}
-                  href={link.href}
-                  onClick={(event) => goTo(event, link.href)}
-                  initial={{ opacity: 0, x: -14 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.05 * index + 0.05, duration: 0.35 }}
-                  className="text-foreground flex items-center justify-between rounded-xl px-3 py-3 text-base font-medium transition-colors hover:bg-white/5"
-                >
-                  {link.label}
-                  <ArrowRight className="text-muted-foreground size-4" aria-hidden />
-                </motion.a>
-              ))}
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4, duration: 0.35 }}
-                className="mt-4"
-              >
-                <Button className="w-full" onClick={goToContact}>
-                  Comienza hoy
-                  <ArrowRight className="size-4" aria-hidden />
-                </Button>
-              </motion.div>
-            </Container>
-          </motion.div>
+      <div
+        id="mobile-menu"
+        className={cn(
+          "bg-background/95 overflow-hidden border-t border-white/5 backdrop-blur-xl transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden",
+          menuOpen ? "grid grid-rows-[1fr]" : "grid grid-rows-[0fr]",
         )}
-      </AnimatePresence>
+      >
+        <div className="min-h-0">
+          <Container className="flex flex-col gap-1 py-6">
+            {NAV_LINKS.map((link, index) => (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={(event) => goTo(event, link.href)}
+                className="text-foreground flex items-center justify-between rounded-xl px-3 py-3 text-base font-medium transition-colors hover:bg-white/5"
+                style={{
+                  opacity: menuOpen ? 1 : 0,
+                  transition: `opacity 0.4s ease ${menuOpen ? 0.1 + index * 0.05 : 0}s, transform 0.4s ease ${menuOpen ? 0.1 + index * 0.05 : 0}s`,
+                  transform: menuOpen ? "translateX(0)" : "translateX(-12px)",
+                }}
+              >
+                <span>{link.label}</span>
+                <ArrowRight className="text-muted-foreground size-4" aria-hidden />
+              </a>
+            ))}
+            <div
+              className="mt-4"
+              style={{
+                opacity: menuOpen ? 1 : 0,
+                transition: `opacity 0.4s ease ${menuOpen ? 0.4 : 0}s`,
+              }}
+            >
+              <Button className="w-full" onClick={goToContact}>
+                Comienza hoy
+                <ArrowRight className="size-4" aria-hidden />
+              </Button>
+            </div>
+          </Container>
+        </div>
+      </div>
     </header>
   );
 }

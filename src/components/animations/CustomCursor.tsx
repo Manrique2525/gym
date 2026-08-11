@@ -7,6 +7,7 @@ import { useIsFinePointer } from "@/hooks/useMediaQuery";
 export function CustomCursor() {
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
+  const labelRef = useRef<HTMLSpanElement>(null);
   const reduced = useReducedMotion();
   const finePointer = useIsFinePointer();
 
@@ -15,25 +16,63 @@ export function CustomCursor() {
 
     const dot = dotRef.current;
     const ring = ringRef.current;
-    if (!dot || !ring) return;
+    const label = labelRef.current;
+    if (!dot || !ring || !label) return;
 
     let mouseX = 0;
     let mouseY = 0;
     let ringX = 0;
     let ringY = 0;
     let raf = 0;
-    let hovering = false;
+    let visible = false;
 
     const onMove = (event: MouseEvent) => {
       mouseX = event.clientX;
       mouseY = event.clientY;
+      if (!visible) {
+        visible = true;
+        dot.style.opacity = "1";
+        ring.style.opacity = "1";
+      }
     };
 
     const onOver = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
-      hovering = Boolean(target?.closest("a, button, [data-cursor='hover']"));
-      ring.style.scale = hovering ? "1.55" : "1";
-      ring.style.borderColor = hovering ? "rgb(225 29 72 / 0.65)" : "rgb(255 255 255 / 0.25)";
+      const viewTarget = target?.closest('[data-cursor="view"]');
+      const interactive = Boolean(
+        target?.closest(
+          'a, button, [role="button"], input, select, textarea, [data-cursor="hover"]',
+        ),
+      );
+
+      if (viewTarget) {
+        ring.style.scale = "2.4";
+        ring.style.borderColor = "rgb(200 243 29 / 0.9)";
+        ring.style.background = "rgb(200 243 29 / 0.12)";
+        label.style.opacity = "1";
+        label.style.transform = "scale(1)";
+        dot.style.scale = "0";
+      } else if (interactive) {
+        ring.style.scale = "1.8";
+        ring.style.borderColor = "rgb(200 243 29 / 0.7)";
+        ring.style.background = "rgb(200 243 29 / 0.08)";
+        label.style.opacity = "0";
+        label.style.transform = "scale(0.5)";
+        dot.style.scale = "1";
+      } else {
+        ring.style.scale = "1";
+        ring.style.borderColor = "rgb(255 255 255 / 0.3)";
+        ring.style.background = "transparent";
+        label.style.opacity = "0";
+        label.style.transform = "scale(0.5)";
+        dot.style.scale = "1";
+      }
+    };
+
+    const onLeave = () => {
+      visible = false;
+      dot.style.opacity = "0";
+      ring.style.opacity = "0";
     };
 
     const tick = () => {
@@ -46,12 +85,14 @@ export function CustomCursor() {
 
     window.addEventListener("mousemove", onMove, { passive: true });
     document.addEventListener("mouseover", onOver, { passive: true });
+    document.documentElement.addEventListener("mouseleave", onLeave);
     raf = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("mousemove", onMove);
       document.removeEventListener("mouseover", onOver);
+      document.documentElement.removeEventListener("mouseleave", onLeave);
     };
   }, [finePointer, reduced]);
 
@@ -62,17 +103,32 @@ export function CustomCursor() {
       <div
         ref={dotRef}
         aria-hidden
-        className="bg-brand pointer-events-none fixed top-0 left-0 z-[9999] hidden size-1.5 rounded-full motion-reduce:hidden md:block"
+        className="bg-brand pointer-events-none fixed top-0 left-0 z-[9999] hidden size-1.5 rounded-full opacity-0 motion-reduce:hidden md:block"
+        style={{ transition: "opacity 0.2s ease, scale 0.2s ease" }}
       />
       <div
         ref={ringRef}
         aria-hidden
-        className="pointer-events-none fixed top-0 left-0 z-[9999] hidden size-10 rounded-full border motion-reduce:hidden md:block"
+        className="pointer-events-none fixed top-0 left-0 z-[9999] hidden size-10 items-center justify-center rounded-full border opacity-0 motion-reduce:hidden md:flex"
         style={{
-          borderColor: "rgb(255 255 255 / 0.25)",
-          transition: "scale 0.2s ease, border-color 0.2s ease",
+          borderColor: "rgb(255 255 255 / 0.3)",
+          background: "transparent",
+          transition:
+            "scale 0.25s ease, border-color 0.25s ease, background 0.25s ease, opacity 0.2s ease",
         }}
-      />
+      >
+        <span
+          ref={labelRef}
+          className="font-display text-brand text-[10px] font-bold tracking-[0.18em] uppercase"
+          style={{
+            opacity: 0,
+            transform: "scale(0.5)",
+            transition: "opacity 0.2s ease, transform 0.25s ease",
+          }}
+        >
+          View
+        </span>
+      </div>
     </>
   );
 }

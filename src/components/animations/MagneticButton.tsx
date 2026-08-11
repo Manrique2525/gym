@@ -1,47 +1,65 @@
 "use client";
 
-import { useRef, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
-import { motion, useReducedMotion, useSpring } from "framer-motion";
+import { useRef } from "react";
+import { useIsomorphicLayoutEffect } from "@/hooks/useIsomorphicLayoutEffect";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useIsFinePointer } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/cn";
 
 interface MagneticButtonProps {
-  children: ReactNode;
+  children: React.ReactNode;
   className?: string;
   strength?: number;
 }
 
-export function MagneticButton({ children, className, strength = 0.35 }: MagneticButtonProps) {
+export function MagneticButton({ children, className, strength = 0.32 }: MagneticButtonProps) {
   const ref = useRef<HTMLDivElement>(null);
   const finePointer = useIsFinePointer();
   const reduced = useReducedMotion();
 
-  const x = useSpring(0, { stiffness: 200, damping: 18, mass: 0.4 });
-  const y = useSpring(0, { stiffness: 200, damping: 18, mass: 0.4 });
+  useIsomorphicLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !finePointer || reduced) return;
 
-  const onMove = (event: ReactMouseEvent<HTMLDivElement>) => {
-    if (!finePointer || reduced || !ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    const relX = event.clientX - (rect.left + rect.width / 2);
-    const relY = event.clientY - (rect.top + rect.height / 2);
-    x.set(relX * strength);
-    y.set(relY * strength);
-  };
+    let x = 0;
+    let y = 0;
+    let tx = 0;
+    let ty = 0;
+    let raf = 0;
 
-  const onLeave = () => {
-    x.set(0);
-    y.set(0);
-  };
+    const onMove = (event: MouseEvent) => {
+      const rect = el.getBoundingClientRect();
+      tx = (event.clientX - (rect.left + rect.width / 2)) * strength;
+      ty = (event.clientY - (rect.top + rect.height / 2)) * strength;
+    };
+
+    const onLeave = () => {
+      tx = 0;
+      ty = 0;
+    };
+
+    const tick = () => {
+      x += (tx - x) * 0.16;
+      y += (ty - y) * 0.16;
+      el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      raf = requestAnimationFrame(tick);
+    };
+
+    el.addEventListener("mousemove", onMove, { passive: true });
+    el.addEventListener("mouseleave", onLeave);
+    raf = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener("mousemove", onMove);
+      el.removeEventListener("mouseleave", onLeave);
+      el.style.transform = "";
+    };
+  }, [finePointer, reduced, strength]);
 
   return (
-    <motion.div
-      ref={ref}
-      onMouseMove={onMove}
-      onMouseLeave={onLeave}
-      style={{ x, y }}
-      className={cn("inline-block", className)}
-    >
+    <div ref={ref} className={cn("inline-block will-change-transform", className)}>
       {children}
-    </motion.div>
+    </div>
   );
 }
